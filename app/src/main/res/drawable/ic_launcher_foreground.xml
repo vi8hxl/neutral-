@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clapperboard top -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M30,30 L78,22 L79,30 L31,38 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,28 L43,27 L45,34 L40,35 Z M51,26 L56,25 L58,32 L53,33 Z M64,24 L69,23 L71,30 L66,31 Z" />
+    <!-- Board body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,38 L79,30 L81,68 L33,76 Z" />
+    <!-- Film reel cut-outs on board -->
+    <path
+        android:fillColor="#0B0B0D"
+        android:pathData="M56,53 m-12,0 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0 Z M56,53 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <path
+        android:fillColor="#0B0B0D"
+        android:pathData="M45,37 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M56,35 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M67,33 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M56,53 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z" />
+</vector>

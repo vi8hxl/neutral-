@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validRating(r) {
+      return r == null || (r is int && r >= 1 && r <= 5);
+    }
+
+    function validNote(n) {
+      return n == null || (n is string && n.size() <= 280);
+    }
+
+    // ---------- Users ----------
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['username', 'usernameLower', 'bio', 'createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.username.size() >= 3
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.usernameLower is string
+        && request.resource.data.usernameLower == request.resource.data.username.lower()
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 160
+        && (request.resource.data.photoUrl == null || request.resource.data.photoUrl is string);
+
+      // Username is immutable in V1 — only bio and photo can change.
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bio', 'photoUrl'])
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 160
+        && (request.resource.data.photoUrl == null || request.resource.data.photoUrl is string);
+
+      allow delete: if false;
+    }
+
+    // ---------- Username uniqueness registry ----------
+    match /usernames/{usernameLower} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && usernameLower.matches('^[a-z0-9_]{3,20}$');
+
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- Watchlist ----------
+    match /watchlist/{itemId} {
+      // Owner can read everything; anyone signed in can read WATCHED items
+      // (profile poster grids). To-watch lists stay private.
+      allow read: if signedIn()
+        && (resource.data.ownerId == request.auth.uid || resource.data.status == 'watched');
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.tmdbId is int
+        && request.resource.data.tmdbId > 0
+        && request.resource.data.status in ['to_watch', 'watched']
+        && validRating(request.resource.data.rating)
+        && validNote(request.resource.data.note)
+        && (request.resource.data.suggestedBy == null || request.resource.data.suggestedBy is string)
+        && (request.resource.data.suggestedByName == null || request.resource.data.suggestedByName is string)
+        && request.resource.data.addedAt is int;
+
+      allow update: if signedIn()
+        && request.auth.uid == request.resource.data.ownerId
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.tmdbId == resource.data.tmdbId
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.status in ['to_watch', 'watched']
+        && validRating(request.resource.data.rating)
+        && validNote(request.resource.data.note);
+
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // ---------- Follows (immutable edges) ----------
+    match /follows/{followId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.followerId == request.auth.uid
+        && request.resource.data.followingId is string
+        && request.resource.data.followingId != request.auth.uid
+        && followId == request.resource.data.followerId + '_' + request.resource.data.followingId;
+
+      allow update: if false;
+
+      allow delete: if signedIn() && resource.data.followerId == request.auth.uid;
+    }
+
+    // ---------- Suggestions ----------
+    match /suggestions/{suggestionId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.tmdbId is int
+        && request.resource.data.tmdbId > 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.fromUsername is string
+        && request.resource.data.toUsername is string;
+
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.fromUid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'ignored'];
+
+      allow delete: if false;
+    }
+
+    // Deny everything not matched above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

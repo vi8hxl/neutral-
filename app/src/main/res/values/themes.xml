@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.MovieTracker" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cinema_background</item>
+        <item name="android:statusBarColor">@color/cinema_background</item>
+        <item name="android:navigationBarColor">@color/cinema_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <color name="cinema_background">#0B0B0D</color>
+    <color name="ic_launcher_background">#0B0B0D</color>
+</resources>
