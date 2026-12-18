@@ -2,6 +2,16 @@
 
 A social movie watchlist for Android — Kotlin + Jetpack Compose, MVVM, Firebase Auth/Firestore/Storage and the TMDB API.
 
+## Download the APK (Android)
+
+**[⬇ Download Neutral-v1.0-debug.apk](https://github.com/vi8hxl/neutral-/releases/download/v1.0/Neutral-v1.0-debug.apk)**
+
+- On your phone, open the link in Chrome and download the APK.
+- Allow "Install unknown apps" for Chrome/Files when prompted, then open the downloaded file to install.
+- All releases: https://github.com/vi8hxl/neutral-/releases
+
+> Note: Firebase (`app/google-services.json`) and `TMDB_API_KEY` are not included in the repo, so this build opens on a setup-required screen until you follow the setup steps below and rebuild.
+
 Screens: Splash · Login · Sign up · Profile setup · Watchlist (To watch / Watched) · Search (Movies / People) · Suggestions (Received / Sent) · Profile · Followers / Following · Edit profile · Movie detail sheet · Rating sheet.
 
 Database structure and the full V1 blueprint live in `~/.commandcode/plans/movie-tracker-blueprint.md`.
